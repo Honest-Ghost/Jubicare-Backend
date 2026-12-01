@@ -25,6 +25,17 @@ final class DispensingService
         return ['delivered' => (int) $row->delivered, 'pending' => (int) $row->pending];
     }
 
+    /** Old-app home counters: deliveries in scope today and over the last 7 days (incl. today). */
+    public function deliveredCounts(AuthContext $ctx): array
+    {
+        $todayStart = Dates::businessDayStartDb($ctx->today);
+        $weekStart = Dates::businessDayStartDb(Dates::addDays($ctx->today, -6));
+        $row = Scope::appointments($ctx)->where('a.delivery_status', 'DELIVERED')->where('a.delivered_at', '>=', $weekStart)
+            ->selectRaw('COUNT(*) AS week, SUM(a.delivered_at >= ?) AS today', [$todayStart])->first();
+
+        return ['today' => (int) $row->today, 'past7Days' => (int) $row->week];
+    }
+
     public function listQuery(AuthContext $ctx, array $f): Builder
     {
         $q = Scope::appointments($ctx)->select('a.*')->join('patients as p', 'p.id', '=', 'a.patient_id')
@@ -56,6 +67,7 @@ final class DispensingService
                 'appointmentDate' => $a->appointment_date,
                 'doctorName' => $this->lk->staffName($a->doctor_id),
                 'lineCount' => count($joins['prescription'][$a->id] ?? []),
+                'diagnosis' => implode(', ', array_map(fn ($d) => $this->lk->diseaseName($d), $joins['diseases'][$a->id] ?? [])) ?: null,
                 'deliveryStatus' => $a->delivery_status,
                 'deliveredAt' => Dates::iso($a->delivered_at),
             ];

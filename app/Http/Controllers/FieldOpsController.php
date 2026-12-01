@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ActivityRequest;
 use App\Http\Requests\AttendanceRequest;
+use App\Http\Requests\CheckInRequest;
 use App\Http\Requests\DeviceReportRequest;
 use App\Services\ActivityService;
+use App\Services\CheckInService;
 use App\Services\FieldOpsService;
 use App\Services\Options;
 use App\Services\PregnantService;
@@ -19,7 +21,23 @@ class FieldOpsController extends Controller
         private readonly FieldOpsService $field,
         private readonly ActivityService $activities,
         private readonly PregnantService $pregnant,
+        private readonly CheckInService $checkIns,
     ) {}
+
+    /** Own check-in history; meta.checkedInToday drives the Mark Check-In button. */
+    public function checkIns(Request $request)
+    {
+        $ctx = $this->ctx();
+        $f = Listing::params($request);
+
+        return Listing::respond($f, $this->checkIns->listQuery($ctx), fn ($rows) => $this->checkIns->rows($rows), null,
+            ['today' => $ctx->today, 'checkedInToday' => $this->checkIns->checkedInToday($ctx)]);
+    }
+
+    public function checkIn(CheckInRequest $request)
+    {
+        return response()->json(['data' => $this->checkIns->checkIn($this->ctx(), $request->validated())], 201);
+    }
 
     public function attendanceToday()
     {

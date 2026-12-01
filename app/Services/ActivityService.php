@@ -44,6 +44,7 @@ final class ActivityService
             'id' => (string) $a->id,
             'type' => $a->type,
             'topic' => $a->topic,
+            'venue' => $a->venue,
             'activityDate' => $a->activity_date,
             'villageId' => (string) $a->village_id,
             'villageName' => $this->lk->villageName($a->village_id),
@@ -62,7 +63,7 @@ final class ActivityService
         return $this->rows($this->visible($ctx)->where('id', $id)->get())[0] ?? throw ApiException::notFound('Activity');
     }
 
-    /** The activity date is today; DRAFT stays private, SUBMITTED publishes it to AD-15. */
+    /** The camp date defaults to today (may be an earlier day); DRAFT stays private, SUBMITTED publishes it to AD-15. */
     public function create(AuthContext $ctx, array $b): array
     {
         $staff = $ctx->requireStaff();
@@ -70,7 +71,8 @@ final class ActivityService
         $id = DB::transaction(function () use ($ctx, $b, $staff, $village) {
             $id = DB::table('activities')->insertGetId([
                 'partner_id' => $ctx->partnerId(), 'created_by' => $staff->id, 'type' => $b['type'], 'topic' => trim($b['topic']),
-                'activity_date' => $ctx->today, 'village_id' => $village->id, 'district_id' => $village->district_id,
+                'venue' => isset($b['venue']) ? (trim($b['venue']) ?: null) : null,
+                'activity_date' => $b['activityDate'] ?? $ctx->today, 'village_id' => $village->id, 'district_id' => $village->district_id,
                 'state_id' => $village->state_id, 'total_male' => $b['totalMale'], 'total_female' => $b['totalFemale'],
                 'status' => $b['status'], 'created_at' => Dates::nowDb(),
             ]);
@@ -93,7 +95,7 @@ final class ActivityService
                 throw ApiException::invalidState('A submitted activity can no longer be edited.');
             }
             $cols = [];
-            foreach (['type' => 'type', 'topic' => 'topic', 'totalMale' => 'total_male', 'totalFemale' => 'total_female', 'status' => 'status'] as $key => $col) {
+            foreach (['type' => 'type', 'topic' => 'topic', 'venue' => 'venue', 'activityDate' => 'activity_date', 'totalMale' => 'total_male', 'totalFemale' => 'total_female', 'status' => 'status'] as $key => $col) {
                 if (array_key_exists($key, $b)) {
                     $cols[$col] = is_string($b[$key]) ? trim($b[$key]) : $b[$key];
                 }

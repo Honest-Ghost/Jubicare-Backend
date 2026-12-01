@@ -21,7 +21,7 @@ class RbacMatrixTest extends TestCase
 
     /** The RBAC matrix from the contract (route-table.ts), method + path => allowed roles. */
     private const MATRIX = [
-        'POST auth/logout' => '*', 'GET auth/me' => '*',
+        'POST auth/logout' => '*', 'GET auth/me' => '*', 'POST auth/terms' => '*',
         'GET master/options/{entity}' => '*', 'GET master/bundle' => '*',
         'GET master/{entity}' => 'A', 'POST master/{entity}' => 'A', 'PATCH master/{entity}/{id}' => 'A',
         'GET staff/doctors/options' => 'AC', 'GET staff/{role}' => 'A', 'POST staff/{role}' => 'A',
@@ -37,7 +37,7 @@ class RbacMatrixTest extends TestCase
         'GET stock' => 'P', 'PUT stock/{medicineId}' => 'P', 'GET medicine-requests' => 'AP',
         'POST medicine-requests' => 'P', 'GET medicine-requests/{id}' => 'AP',
         'POST medicine-requests/{id}/transition' => 'AP', 'POST medicine-requests/{id}/revert' => 'A',
-        'GET attendance/today' => 'C', 'PUT attendance/today' => 'C', 'GET activities' => 'AC',
+        'GET attendance/today' => 'C', 'PUT attendance/today' => 'C', 'GET checkins' => 'CDP', 'POST checkins' => 'CDP', 'GET activities' => 'AC',
         'POST activities' => 'C', 'GET activities/{id}' => 'AC', 'PATCH activities/{id}' => 'C',
         'GET device-reports/latest' => 'C', 'PUT device-reports/today' => 'C', 'GET device-reports/monthly' => 'C',
         'GET pregnant-women' => 'A', 'GET dashboard/summary' => 'A', 'GET dashboard/charts/{key}' => 'A',
@@ -69,7 +69,7 @@ class RbacMatrixTest extends TestCase
         sort($expected);
 
         $this->assertSame($expected, $actual);
-        $this->assertCount(57, $actual, '57 protected + 3 public = 60 contract operations');
+        $this->assertCount(60, $actual, '60 protected + 3 public = 63 contract operations');
     }
 
     public function test_every_role_is_allowed_or_forbidden_exactly_as_the_matrix_says(): void

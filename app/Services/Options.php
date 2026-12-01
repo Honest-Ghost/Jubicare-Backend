@@ -31,6 +31,13 @@ final class Options
 
     public const MEDICINE_REQUEST_STATUS = ['REQUESTED' => 'Requested', 'DISPATCHED' => 'Dispatched', 'DELIVERED' => 'Delivered'];
 
+    /** Requisition dosage forms (old-app parity; src/contracts DOSAGE_FORM_LABELS). */
+    public const DOSAGE_FORMS = [
+        'TAB' => 'Tab', 'CAP' => 'Cap', 'SYRUP' => 'Syrup', 'SUSPENSION' => 'Suspension', 'INJECTION' => 'Injection',
+        'DROPS' => 'Drops', 'OINTMENT' => 'Ointment', 'CREAM' => 'Cream', 'GEL' => 'Gel', 'SACHET' => 'Sachet',
+        'INHALER' => 'Inhaler', 'OTHER' => 'Other',
+    ];
+
     public const TRIMESTERS = ['FIRST' => 'First', 'SECOND' => 'Second', 'THIRD' => 'Third'];
 
     public const CALL_OUTCOMES = [

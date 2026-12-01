@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Options;
+
 /** POST /appointments (CO-05/CO-06): existing patient id OR a new patient. */
 class AppointmentRequest extends ApiRequest
 {
@@ -20,6 +22,15 @@ class AppointmentRequest extends ApiRequest
                 'patient.memberNo' => ['nullable', ...Rules::int(1, 50)],
                 'patient.blockId' => ['required', ...Rules::ID],
                 'patient.villageId' => ['required', ...Rules::ID],
+                // Optional "Advance details" (old-app parity, same rules as the family head).
+                'patient.nationalId' => ['nullable', 'string', 'regex:/^\d{12}$/'],
+                'patient.heightCm' => ['nullable', ...Rules::decimal(30, 250)],
+                'patient.weightKg' => ['nullable', ...Rules::decimal(1, 300)],
+                'patient.bloodGroup' => ['nullable', 'in:'.implode(',', Options::BLOOD_GROUPS)],
+                'patient.category' => ['nullable', 'in:'.implode(',', array_keys(Options::CATEGORIES))],
+                'patient.isPwd' => ['nullable', Rules::bool()],
+                'patient.pinCode' => ['nullable', 'string', 'regex:/^\d{6}$/'],
+                'patient.address' => ['nullable', 'string', 'max:500'],
             ];
 
         return [
@@ -36,6 +47,9 @@ class AppointmentRequest extends ApiRequest
             'doctorId' => ['nullable', ...Rules::ID],
             'previousPrescriptionId' => ['nullable', ...Rules::ID],
             'patientRemarks' => ['nullable', 'string', 'max:1000'],
+            'pregnancy' => ['nullable', 'array'],
+            'pregnancy.trimester' => ['required_with:pregnancy', 'in:'.implode(',', array_keys(Options::TRIMESTERS))],
+            'pregnancy.lmpDate' => ['nullable', ...Rules::DATE, 'before_or_equal:today'],
         ];
     }
 

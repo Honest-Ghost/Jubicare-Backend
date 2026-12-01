@@ -6,6 +6,7 @@ use App\Auth\AuthContext;
 use App\Support\ApiException;
 use App\Support\Dates;
 use App\Support\Listing;
+use App\Support\Mapper;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -88,9 +89,11 @@ final class MedicineRequestService
             'dispatchedAt' => Dates::iso($row->dispatched_at),
             'deliveredAt' => Dates::iso($row->delivered_at),
             'items' => DB::table('medicine_request_items')->where('request_id', $id)->orderBy('id')->get()->map(fn ($i) => [
-                'medicineId' => (string) $i->medicine_id,
-                'medicineName' => $this->lk->medicineName($i->medicine_id),
+                'medicineId' => Mapper::idOrNull($i->medicine_id),
+                'medicineName' => $i->medicine_id !== null ? $this->lk->medicineName($i->medicine_id) : (string) $i->custom_medicine_name,
                 'quantity' => (int) $i->quantity,
+                'dosageForm' => $i->dosage_form,
+                'dosageMg' => Mapper::num($i->dosage_mg),
             ])->all(),
             'history' => DB::table('medicine_request_history')->where('request_id', $id)->orderBy('id')->get()->map(fn ($h) => [
                 'fromStatus' => $h->from_status,
@@ -117,7 +120,12 @@ final class MedicineRequestService
             $prefix = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $district->name), 0, 3));
             DB::table('medicine_requests')->where('id', $id)->update(['code' => $prefix.(1000 + $id)]);
             DB::table('medicine_request_items')->insert(array_map(fn ($i) => [
-                'request_id' => $id, 'medicine_id' => (int) $i['medicineId'], 'quantity' => $i['quantity'],
+                'request_id' => $id,
+                'medicine_id' => ! empty($i['medicineId']) ? (int) $i['medicineId'] : null,
+                'custom_medicine_name' => empty($i['medicineId']) ? trim((string) $i['medicineName']) : null,
+                'quantity' => $i['quantity'],
+                'dosage_form' => $i['dosageForm'],
+                'dosage_mg' => $i['dosageMg'],
             ], $b['items']));
             DB::table('medicine_request_history')->insert([
                 'request_id' => $id, 'from_status' => null, 'to_status' => 'REQUESTED', 'changed_by' => $ctx->user->id, 'changed_at' => $now,

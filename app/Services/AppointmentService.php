@@ -115,6 +115,9 @@ final class AppointmentService
                 'case_status' => 'PENDING', 'delivery_status' => 'NONE',
                 'created_at' => $now, 'updated_at' => $now,
             ] + Mapper::vitalsColumns($b['vitals'] ?? null));
+            if (! empty($b['pregnancy'])) {
+                $this->markPregnant($ctx, $patient, $b['pregnancy']);
+            }
             $symptoms = array_values(array_unique(array_map('intval', $b['symptomIds'] ?? [])));
             if ($symptoms) {
                 DB::table('appointment_symptoms')->insert(array_map(fn ($s) => ['appointment_id' => $id, 'symptom_id' => $s], $symptoms));
@@ -176,9 +179,29 @@ final class AppointmentService
             'name' => trim($input['name']), 'gender' => $input['gender'],
             'contact_no' => $input['contactNo'] ?? null,
             'registered_by' => $ctx->requireStaff()->id, 'created_at' => $now, 'updated_at' => $now,
-        ] + PatientService::age($input) + PatientService::geo($village));
+        ] + PatientService::advance($input) + PatientService::age($input) + PatientService::geo($village));
 
         return DB::table('patients')->find($id);
+    }
+
+    /**
+     * "Is patient pregnant?" (old-app parity): opens or refreshes the maternal-health record that
+     * feeds the admin Pregnant Women list (AD-16). Female patients only.
+     */
+    private function markPregnant(AuthContext $ctx, object $patient, array $pregnancy): void
+    {
+        if ($patient->gender !== 'FEMALE') {
+            throw ApiException::validation('pregnancy', 'Only a female patient can be marked pregnant');
+        }
+        DB::table('pregnant_records')->upsert(
+            [[
+                'partner_id' => $ctx->partnerId(), 'patient_id' => $patient->id,
+                'trimester' => $pregnancy['trimester'], 'lmp_date' => $pregnancy['lmpDate'] ?? null,
+                'is_active' => 1, 'created_at' => Dates::nowDb(),
+            ]],
+            ['patient_id'],
+            ['trimester', 'lmp_date', 'is_active'],
+        );
     }
 
     /** A doctor can be assigned only if ACTIVE and their scope covers the appointment's village. */

@@ -224,6 +224,19 @@ final class PatientService
     }
 
     /** `{part1}-{part2}` upper-cased; members are `{codeRoot}-{memberNo}`. */
+    /** Optional "Advance details" columns (CO-03 family head, CO-05 new patient). */
+    public static function advance(array $b): array
+    {
+        return [
+            'blood_group' => $b['bloodGroup'] ?? null,
+            'height_cm' => $b['heightCm'] ?? null, 'weight_kg' => $b['weightKg'] ?? null,
+            'category' => $b['category'] ?? null, 'is_pwd' => isset($b['isPwd']) ? (int) $b['isPwd'] : null,
+            'pin_code' => $b['pinCode'] ?? null, 'address' => isset($b['address']) ? trim($b['address']) : null,
+            'national_id_enc' => ! empty($b['nationalId']) ? NationalId::encrypt($b['nationalId']) : null,
+            'national_id_last4' => ! empty($b['nationalId']) ? substr($b['nationalId'], -4) : null,
+        ];
+    }
+
     public static function codeRoot(string $part1, string $part2): string
     {
         return strtoupper(trim($part1).'-'.trim($part2));

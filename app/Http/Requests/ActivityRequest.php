@@ -15,6 +15,8 @@ class ActivityRequest extends ApiRequest
             'type' => [$req, 'in:'.implode(',', array_keys(Options::ACTIVITY_TYPES))],
             'villageId' => [$req, ...Rules::ID],
             'topic' => [$req, 'string', 'max:300', 'not_regex:/^\s*$/'],
+            'venue' => ['nullable', 'string', 'max:200'],
+            'activityDate' => ['nullable', ...Rules::DATE, 'before_or_equal:today'],
             'totalMale' => [$req, ...Rules::int(0, 100000)],
             'totalFemale' => [$req, ...Rules::int(0, 100000)],
             'photoIds' => [$req, 'array', 'min:1', 'max:3'],

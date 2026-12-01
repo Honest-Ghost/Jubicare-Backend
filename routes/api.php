@@ -38,6 +38,7 @@ Route::prefix('auth')->controller(AuthController::class)->group(function () use 
     Route::post('refresh', 'refresh')->middleware('throttle:60,1');
     Route::post('logout', 'logout')->middleware(['auth:sanctum', $ALL]);
     Route::get('me', 'me')->middleware(['auth:sanctum', $ALL]);
+    Route::post('terms', 'acceptTerms')->middleware(['auth:sanctum', $ALL]);
 });
 
 Route::middleware(['auth:sanctum', 'throttle:600,1'])->group(function () use ($A, $C, $D, $P, $ALL) {
@@ -105,6 +106,8 @@ Route::middleware(['auth:sanctum', 'throttle:600,1'])->group(function () use ($A
     Route::controller(FieldOpsController::class)->group(function () use ($A, $C) {
         Route::get('attendance/today', 'attendanceToday')->middleware($C);
         Route::put('attendance/today', 'upsertAttendance')->middleware($C);
+        Route::get('checkins', 'checkIns')->middleware('role:COUNSELLOR,DOCTOR,PHARMACIST');
+        Route::post('checkins', 'checkIn')->middleware('role:COUNSELLOR,DOCTOR,PHARMACIST');
         Route::get('activities', 'activities')->middleware('role:ADMIN,COUNSELLOR');
         Route::post('activities', 'storeActivity')->middleware($C);
         Route::get('activities/{id}', 'showActivity')->middleware('role:ADMIN,COUNSELLOR');

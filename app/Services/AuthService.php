@@ -155,7 +155,18 @@ final class AuthService
             'role' => $user->role,
             'name' => $staff->full_name ?? 'Admin',
             'staffId' => $staff ? (string) $staff->id : null,
+            'termsAcceptedAt' => Dates::iso($user->getRawOriginal('terms_accepted_at')),
         ];
+    }
+
+    /** Records the Terms and Conditions acceptance once; later calls keep the first time. */
+    public function acceptTerms(User $user): array
+    {
+        if ($user->getRawOriginal('terms_accepted_at') === null) {
+            DB::table('users')->where('id', $user->id)->update(['terms_accepted_at' => Dates::nowDb()]);
+        }
+
+        return ['termsAcceptedAt' => Dates::iso(DB::table('users')->where('id', $user->id)->value('terms_accepted_at'))];
     }
 
     public static function hashPassword(string $password): string

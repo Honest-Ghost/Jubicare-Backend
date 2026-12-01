@@ -34,6 +34,13 @@ final class Dates
         return (new DateTimeImmutable($db, new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s.v\Z');
     }
 
+    /** UTC DATETIME at which a business-timezone calendar day starts (for delivered_at ranges). */
+    public static function businessDayStartDb(string $date): string
+    {
+        return (new DateTimeImmutable($date.' 00:00:00', new DateTimeZone(config('jubicare.business_timezone'))))
+            ->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s.v');
+    }
+
     public static function addDays(string $date, int $days): string
     {
         return (new DateTimeImmutable($date.' 00:00:00', new DateTimeZone('UTC')))->modify("{$days} days")->format('Y-m-d');

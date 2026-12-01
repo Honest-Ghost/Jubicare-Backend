@@ -46,6 +46,11 @@ class AuthController extends Controller
         return $this->ok(null)->withCookie($this->cookie(null));
     }
 
+    public function acceptTerms(Request $request): JsonResponse
+    {
+        return $this->ok($this->auth->acceptTerms($request->user()));
+    }
+
     public function me(): JsonResponse
     {
         return $this->ok($this->auth->me($this->ctx()));

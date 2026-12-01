@@ -86,7 +86,7 @@ class DomainRulesTest extends TestCase
     public function test_medicine_request_flow_writes_history_and_is_one_step(): void
     {
         $this->actAs('pharmacist1');
-        $id = $this->postJson('/api/v1/medicine-requests', ['items' => [['medicineId' => '1', 'quantity' => 5]]])
+        $id = $this->postJson('/api/v1/medicine-requests', ['items' => [['medicineId' => '1', 'dosageForm' => 'TAB', 'dosageMg' => 500, 'quantity' => 5]]])
             ->assertOk()->assertJsonPath('data.status', 'REQUESTED')->json('data.id');
         $this->postJson("/api/v1/medicine-requests/{$id}/transition", ['to' => 'DELIVERED'])->assertStatus(409);
         $this->postJson("/api/v1/medicine-requests/{$id}/transition", ['to' => 'DISPATCHED'])->assertStatus(403);
