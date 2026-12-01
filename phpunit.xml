@@ -21,6 +21,21 @@
         <env name="CACHE_STORE" value="array" force="true"/>
         <env name="DB_CONNECTION" value="mysql" force="true"/>
         <env name="DB_DATABASE" value="jubicare_test" force="true"/>
+        <!-- Always the local MySQL, whatever .env points at (it may hold a remote TiDB). -->
+        <env name="DB_HOST" value="127.0.0.1" force="true"/>
+        <env name="DB_PORT" value="3306" force="true"/>
+        <env name="DB_USERNAME" value="root" force="true"/>
+        <env name="DB_PASSWORD" value="" force="true"/>
+        <env name="MYSQL_ATTR_SSL_CA" value="" force="true"/>
+        <!-- Same for the hosting knobs: tests use the defaults the code documents. -->
+        <env name="UPLOADS_DISK" value="local" force="true"/>
+        <env name="FILESYSTEM_DISK" value="local" force="true"/>
+        <env name="REFRESH_COOKIE_SAMESITE" value="Strict" force="true"/>
+        <env name="REFRESH_COOKIE_DOMAIN" value="" force="true"/>
+        <env name="CORS_ALLOWED_ORIGINS" value="http://localhost:4200,capacitor://localhost,http://localhost,https://localhost" force="true"/>
+        <env name="ACCESS_TOKEN_TTL_MINUTES" value="15" force="true"/>
+        <env name="ALLOW_DEMO_SEED" value="false" force="true"/>
+        <env name="SEED_DEMO_IF_EMPTY" value="false" force="true"/>
         <env name="DB_URL" value=""/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

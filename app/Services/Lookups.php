@@ -5,7 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Per-request name lookups (the mock's Lookups). Master tables are small, so each map is
+ * Per-request name lookups. Master tables are small, so each map is
  * loaded once per request on first use. Also batches the clinical joins of appointments.
  */
 final class Lookups

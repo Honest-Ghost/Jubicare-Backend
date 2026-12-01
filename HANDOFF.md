@@ -1,24 +1,23 @@
-# Jubicare Backend — handoff (updated 2026-12-01)
+# Jubicare Backend — implementation notes (updated 2026-12-01)
 
-Laravel 13 + MySQL API implementing `../Jubicare/docs/handoff/openapi.yaml` (contract source of truth:
-`../Jubicare/src/contracts/*`, behaviour reference: `../Jubicare/src/mock-backend/services/*`,
-rules: `../Jubicare/docs/handoff/BUSINESS_RULES.md`, security: `BACKEND_REQUIREMENTS.md`).
+Laravel 13 + MySQL API implementing `../Jubicare/docs/api/openapi.yaml` (generated from the contract
+source of truth `../Jubicare/src/contracts/*`; human-readable index `../Jubicare/docs/04_API_CONTRACT.md`).
 Setup and tests: [README.md](README.md). Production: [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md).
 
 ## Architecture
 routes/api.php (role per route) → middleware (auth:sanctum, `role`, request id, security headers)
 → Form Requests (`app/Http/Requests`, strict: unknown fields = 422) → thin controllers
-→ services (`app/Services`, all business rules + transactions) → query builder on the handoff schema.
+→ services (`app/Services`, all business rules + transactions) → query builder on `database/sql/schema.mysql.sql`.
 Shared: `Support/ApiException` + `ErrorRenderer` (contract error envelope), `Support/Listing`
 (pagination + CSV), `Support/Csv` (BOM, formula escaping), `Auth/AuthContext` + `Auth/ScopeResolver`
 (partner + village scope once per request), `Services/Scope` (scoped base queries), `Services/Lookups`
 (per-request name maps), `Support/NationalId` (AES-256-GCM). Packages: laravel/sanctum (15-min bearer
 access tokens); dev: phpunit, mockery. Refresh token = own HttpOnly cookie, hashed + rotated.
 
-Database: the migration loads `database/sql/schema.mysql.sql` verbatim (copy of the handoff DDL) +
+Database: the migration loads `database/sql/schema.mysql.sql` verbatim +
 Sanctum's `personal_access_tokens`. The seeder loads `database/sql/seed.sql`, sets `Demo@1234`
 (Argon2id), shifts every date so the seed's day becomes today, and writes placeholder SVGs.
-If the handoff schema/seed changes, copy the new files into `database/sql/`.
+Schema changes after the first release go into new migrations (see `2026_12_02_000001_add_old_app_parity`).
 
 ## Status: complete
 - All 60 operations routed (57 protected + 3 public), RBAC per route = `route-table.ts`.
@@ -33,7 +32,7 @@ If the handoff schema/seed changes, copy the new files into `database/sql/`.
 ## Security review (2026-12-01) — fixed
 1. **Booking by unique code bypassed scope.** `POST /appointments` with a new-patient body whose code
    matched an existing patient returned/used that patient even outside the counsellor's villages
-   (the mock does the same). Now 404, like every other out-of-scope read.
+   Now 404, like every other out-of-scope read.
 2. **Deactivated staff kept API access** until their access token expired. `AuthContext::load` now
    rejects inactive users, INACTIVE staff and inactive partners (401), and setting a staff member to
    INACTIVE revokes all their tokens.
@@ -43,7 +42,7 @@ If the handoff schema/seed changes, copy the new files into `database/sql/`.
 
 ## Residual notes (not changed, by design or needing a decision)
 - Captcha failure returns `400 CAPTCHA_INVALID` while bad credentials return `401`, both with the
-  same generic message. This matches the contract/mock; the status code still tells a client which
+  same generic message. This matches the contract; the status code still tells a client which
   part failed. Unify only if the contract changes.
 - `GET /files/:id` is partner-checked only (per BACKEND_REQUIREMENTS §5): any signed-in role of the
   partner can open any attachment id. Tighten to scope if attachments become sensitive.

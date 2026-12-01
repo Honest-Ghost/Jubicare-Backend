@@ -126,7 +126,7 @@ On your PC, in `D:\AR TechMinds\Jubicare`:
 
 1. In `src/environments/environment.prod.ts` set
    `apiBaseUrl: 'https://api.example.com/api/v1'` (replace the `YOUR-DOMAIN` placeholder).
-2. `pnpm build` → output in `dist/jubicare-web/browser/` (the production build contains no mock code).
+2. `pnpm build` → output in `dist/jubicare-web/browser/` (uses `src/environments/environment.prod.ts`).
 3. Upload **the contents** of `dist/jubicare-web/browser/` (including the hidden `.htaccess`) into
    `~/domains/example.com/public_html/`. Do not delete the `api` symlink if the subdomain lives there.
 

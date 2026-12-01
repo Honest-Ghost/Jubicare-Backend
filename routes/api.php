@@ -14,7 +14,7 @@ use App\Services\MasterService;
 use Illuminate\Support\Facades\Route;
 
 /*
- * /api/v1 — every operation of docs/handoff/openapi.yaml. The `role:` list on each route IS the
+ * /api/v1 — every operation of the API contract (../Jubicare/docs/api/openapi.yaml). The `role:` list on each route IS the
  * RBAC matrix (contract §11, src/contracts/route-table.ts). `role` with no list = any signed-in role.
  * Unknown routes and non-matching params fall through to 404.
  */

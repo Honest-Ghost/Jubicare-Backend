@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
- * Demo data: loads database/sql/seed.sql (= ../Jubicare/docs/handoff/seed.sql, synthetic only), then
+ * Demo data: loads database/sql/seed.sql (synthetic data only), then
  *  1. sets every account's password to the demo password (Argon2id),
  *  2. shifts all dates so the seed's "today" becomes the real today (Asia/Kolkata),
  *  3. writes placeholder SVGs for the seed attachments so /files/:id streams something.

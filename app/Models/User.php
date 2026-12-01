@@ -6,7 +6,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * Login account (users table from the handoff schema). Only used for authentication and
+ * Login account (users table in database/sql/schema.mysql.sql). Only used for authentication and
  * Sanctum access tokens; every other table is read through the query builder in services.
  */
 class User extends Authenticatable

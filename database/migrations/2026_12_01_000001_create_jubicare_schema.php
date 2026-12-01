@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The handoff DDL (database/sql/schema.mysql.sql = ../Jubicare/docs/handoff/schema.mysql.sql) is the
+ * The DDL in database/sql/schema.mysql.sql is the
  * single source of truth for the domain tables, so it is loaded verbatim instead of being re-typed
  * as Blueprint code. CREATE DATABASE / USE are stripped: the connection already picks the database.
  */

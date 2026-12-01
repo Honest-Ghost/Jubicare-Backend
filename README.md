@@ -1,7 +1,7 @@
 # Jubicare API
 
 Laravel 13 + MySQL REST API for the Jubicare Angular app (`../Jubicare`). It implements every
-operation of `../Jubicare/docs/handoff/openapi.yaml` (60 operations under `/api/v1`) with the
+operation of `../Jubicare/docs/api/openapi.yaml` (60 operations under `/api/v1`) with the
 security rules of `BACKEND_REQUIREMENTS.md`.
 
 - Deploying to Hostinger: see [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md)
@@ -45,7 +45,7 @@ The refresh cookie is `SameSite=Strict`, and `localhost` and `127.0.0.1` are dif
 
 ```powershell
 cd "D:\AR TechMinds\Jubicare"
-pnpm start:local                # environment.local.ts → http://localhost:8000/api/v1, mock off
+pnpm start                      # environment.ts → http://localhost:8000/api/v1
 ```
 
 Open http://localhost:4200. The login captcha is a real image in local mode.
@@ -79,7 +79,7 @@ app/Http/Requests         strict Form Requests (unknown fields → 422)
 app/Http/Controllers      thin: validate → service → { data } / { data, meta } / CSV
 app/Services              all business rules, scope and transactions
 app/Support               error envelope, listing/CSV, dates, AES-256-GCM national id
-database/sql              the handoff schema + seed (loaded by the migration and the seeder)
+database/sql              base schema + demo seed (loaded by the first migration and the seeder)
 routes/console.php        daily cleanup of expired tokens and captchas (needs the cron)
 ```
 
