@@ -13,7 +13,8 @@ use RuntimeException;
  *  1. sets every account's password to the demo password (Argon2id),
  *  2. shifts all dates so the seed's "today" becomes the real today (Asia/Kolkata),
  *  3. writes placeholder SVGs for the seed attachments so /files/:id streams something.
- * Never run against a database holding real data (it refuses outside local/testing).
+ * Never run against a database holding real data (it refuses outside local/testing, unless a
+ * throwaway test server opts in with ALLOW_DEMO_SEED=true).
  */
 class DatabaseSeeder extends Seeder
 {
@@ -21,8 +22,8 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        if (! app()->environment(['local', 'testing'])) {
-            throw new RuntimeException('The demo seed only runs with APP_ENV=local or testing.');
+        if (! app()->environment(['local', 'testing']) && ! config('jubicare.allow_demo_seed')) {
+            throw new RuntimeException('The demo seed only runs with APP_ENV=local or testing (or ALLOW_DEMO_SEED=true).');
         }
 
         $sql = file_get_contents(database_path('sql/seed.sql'));

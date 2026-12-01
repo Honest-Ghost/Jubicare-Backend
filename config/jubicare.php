@@ -35,10 +35,19 @@ return [
     // AES-256-GCM key for patients.national_id_enc, 64 hex chars. NEVER commit a real key.
     'national_id_key' => env('NATIONAL_ID_KEY'),
 
+    // Throwaway test servers only (synthetic demo data, demo password): lets `db:seed` and
+    // `jubicare:seed-demo-if-empty` run with APP_ENV=production. Never set where real data lives.
+    'allow_demo_seed' => (bool) env('ALLOW_DEMO_SEED', false),
+
+    // Bearer secret for POST /internal/housekeeping (hosts without a cron). Unset = endpoint off.
+    'cron_secret' => env('CRON_SECRET'),
+
     'uploads' => [
         'max_bytes' => 5 * 1024 * 1024,
         'mimes' => ['image/jpeg', 'image/png', 'image/webp'],
-        'disk' => 'local', // storage/app/private — outside the web root
+        // local = storage/app/private (outside the web root). database = bytes in the stored_files
+        // table, for hosts whose disk is wiped on restart (Render free tier).
+        'disk' => env('UPLOADS_DISK', 'local'),
         'dir' => 'uploads',
     ],
 ];

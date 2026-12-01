@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        // File bytes in the stored_files table (App\Support\DatabaseFilesystemAdapter).
+        'database' => [
+            'driver' => 'database',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

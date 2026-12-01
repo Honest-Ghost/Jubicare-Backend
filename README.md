@@ -5,6 +5,7 @@ operation of `../Jubicare/docs/handoff/openapi.yaml` (60 operations under `/api/
 security rules of `BACKEND_REQUIREMENTS.md`.
 
 - Deploying to Hostinger: see [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md)
+- Free temporary test environment (Vercel + Render + TiDB Cloud): see [DEPLOY_FREE_TEST.md](DEPLOY_FREE_TEST.md)
 - Architecture and status notes: see [HANDOFF.md](HANDOFF.md)
 
 ## Local setup (Windows + Laragon)

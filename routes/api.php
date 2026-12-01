@@ -9,6 +9,7 @@ use App\Http\Controllers\MasterController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\SupplyController;
+use App\Http\Middleware\VerifyCookieOrigin;
 use App\Services\MasterService;
 use Illuminate\Support\Facades\Route;
 
@@ -34,9 +35,9 @@ Route::pattern('key', DashboardController::CHART_KEYS);
 // §1 Auth (public endpoints are captcha/rate-limited inside AuthService + throttle as a backstop)
 Route::prefix('auth')->controller(AuthController::class)->group(function () use ($ALL) {
     Route::get('captcha', 'captcha')->middleware('throttle:30,1');
-    Route::post('login', 'login')->middleware('throttle:30,1');
-    Route::post('refresh', 'refresh')->middleware('throttle:60,1');
-    Route::post('logout', 'logout')->middleware(['auth:sanctum', $ALL]);
+    Route::post('login', 'login')->middleware(['throttle:30,1', VerifyCookieOrigin::class]);
+    Route::post('refresh', 'refresh')->middleware(['throttle:60,1', VerifyCookieOrigin::class]);
+    Route::post('logout', 'logout')->middleware(['auth:sanctum', $ALL, VerifyCookieOrigin::class]);
     Route::get('me', 'me')->middleware(['auth:sanctum', $ALL]);
     Route::post('terms', 'acceptTerms')->middleware(['auth:sanctum', $ALL]);
 });

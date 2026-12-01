@@ -43,15 +43,33 @@ Artisan::command('jubicare:create-admin {username} {--partner=}', function (stri
 })->purpose('Create the partner (if missing) and an ADMIN account');
 
 /*
- * Housekeeping, run by the server cron: * * * * * php artisan schedule:run
- * Expired/revoked credentials are deleted so the auth tables stay small.
+ * Test servers (Render deploy): fills an EMPTY database with the synthetic demo seed, then does
+ * nothing on later deploys. Needs ALLOW_DEMO_SEED=true outside local/testing.
  */
+Artisan::command('jubicare:seed-demo-if-empty', function () {
+    if (DB::table('partners')->exists()) {
+        $this->info('Database already has data; demo seed skipped.');
 
-Schedule::command('sanctum:prune-expired --hours=24')->daily();
+        return 0;
+    }
 
-Schedule::call(function () {
-    DB::table('captcha_challenges')->where('expires_at', '<', now()->subDay())->delete();
-    DB::table('refresh_tokens')
+    return $this->call('db:seed', ['--force' => true]);
+})->purpose('Load the demo seed only when the database is empty');
+
+/*
+ * Expired/revoked credentials are deleted so the auth tables stay small. Safe to run any time.
+ * Hostinger: server cron `* * * * * php artisan schedule:run`. Render free tier (no cron, and the
+ * service sleeps): an external scheduler calls POST /internal/housekeeping daily instead.
+ */
+Artisan::command('jubicare:housekeeping', function () {
+    $this->call('sanctum:prune-expired', ['--hours' => 24]);
+    $captchas = DB::table('captcha_challenges')->where('expires_at', '<', now()->subDay())->delete();
+    $tokens = DB::table('refresh_tokens')
         ->where(fn ($q) => $q->where('expires_at', '<', now())->orWhere('revoked_at', '<', now()->subDays(30)))
         ->delete();
-})->name('auth-cleanup')->daily();
+    $this->info("Deleted {$captchas} old captchas and {$tokens} old refresh tokens.");
+
+    return 0;
+})->purpose('Delete expired access tokens, refresh tokens and captchas');
+
+Schedule::command('jubicare:housekeeping')->daily();

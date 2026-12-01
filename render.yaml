@@ -1,0 +1,91 @@
+# Render Blueprint — Jubicare API, free TEST environment (see DEPLOY_FREE_TEST.md).
+# Database: TiDB Cloud Starter (MySQL-compatible, free). Web app: Vercel. Android: Capacitor APK.
+# Values marked `sync: false` are asked for when you create the Blueprint; paste them there.
+# Never commit real secrets to this file.
+services:
+  - type: web
+    name: jubicare-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      # ── App ──
+      - key: APP_NAME
+        value: Jubicare
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY # php artisan key:generate --show  (starts with base64:)
+        sync: false
+      - key: APP_URL # https://<this service>.onrender.com
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: CACHE_STORE
+        value: file
+      - key: SESSION_DRIVER
+        value: array
+      - key: QUEUE_CONNECTION
+        value: sync
+      # Render's load balancer (and the Vercel proxy) sit in front: trust X-Forwarded-*.
+      - key: TRUSTED_PROXIES
+        value: "*"
+
+      # ── Database: TiDB Cloud Starter (TLS required) ──
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST # gateway01.<region>.prod.aws.tidbcloud.com
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_DATABASE
+        value: jubicare
+      - key: DB_USERNAME # looks like 2abcDEF.root
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA # system CA bundle inside the image; verifies TiDB's certificate
+        value: /etc/ssl/certs/ca-certificates.crt
+
+      # ── Start-up ──
+      - key: RUN_MIGRATIONS
+        value: "true"
+      # Test server only: load the synthetic demo seed into an EMPTY database (demo password).
+      - key: ALLOW_DEMO_SEED
+        value: "true"
+      - key: SEED_DEMO_IF_EMPTY
+        value: "true"
+
+      # ── Files: the free disk is wiped on every restart, so keep upload bytes in the database ──
+      - key: UPLOADS_DISK
+        value: database
+
+      # ── Security ──
+      # The Vercel web app URL and the Capacitor (Android) origin, comma-separated, no trailing slash.
+      - key: CORS_ALLOWED_ORIGINS # e.g. https://jubicare-test.vercel.app,https://localhost
+        sync: false
+      # The web app reaches the API through the Vercel proxy (same site), but the Android app
+      # calls Render directly from https://localhost (cross-site), so the cookie must be None.
+      # CSRF: refresh/login/logout refuse any Origin not in CORS_ALLOWED_ORIGINS.
+      - key: REFRESH_COOKIE_SAMESITE
+        value: None
+      - key: REFRESH_COOKIE_SECURE
+        value: "true"
+      - key: ACCESS_TOKEN_TTL_MINUTES
+        value: "15"
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: "7"
+      # 64 hex chars. With the demo seed keep the public dev key from .env.example (the seed's
+      # Aadhaar numbers are encrypted with it); never enter real Aadhaar numbers on this server.
+      - key: NATIONAL_ID_KEY
+        sync: false
+      # Bearer secret for POST /internal/housekeeping (daily external cron). 48+ random characters.
+      - key: CRON_SECRET
+        sync: false

@@ -25,12 +25,17 @@ return new class extends Migration
         if (! Schema::hasColumn('activities', 'venue')) {
             DB::statement('ALTER TABLE activities ADD COLUMN venue VARCHAR(200) NULL AFTER topic');
         }
+        // One change per statement: TiDB (MySQL-compatible, used by the free test environment)
+        // cannot refer to a column added earlier in the same ALTER (AFTER dosage_form).
+        if (! Schema::hasColumn('medicine_request_items', 'custom_medicine_name')) {
+            DB::statement('ALTER TABLE medicine_request_items MODIFY medicine_id BIGINT UNSIGNED NULL');
+            DB::statement('ALTER TABLE medicine_request_items ADD COLUMN custom_medicine_name VARCHAR(100) NULL AFTER medicine_id');
+        }
         if (! Schema::hasColumn('medicine_request_items', 'dosage_form')) {
-            DB::statement('ALTER TABLE medicine_request_items
-                MODIFY medicine_id BIGINT UNSIGNED NULL,
-                ADD COLUMN custom_medicine_name VARCHAR(100) NULL AFTER medicine_id,
-                ADD COLUMN dosage_form VARCHAR(20) NULL AFTER quantity,
-                ADD COLUMN dosage_mg DECIMAL(9,2) NULL AFTER dosage_form');
+            DB::statement('ALTER TABLE medicine_request_items ADD COLUMN dosage_form VARCHAR(20) NULL AFTER quantity');
+        }
+        if (! Schema::hasColumn('medicine_request_items', 'dosage_mg')) {
+            DB::statement('ALTER TABLE medicine_request_items ADD COLUMN dosage_mg DECIMAL(9,2) NULL AFTER dosage_form');
         }
         if (! Schema::hasTable('staff_checkins')) {
             DB::statement('CREATE TABLE staff_checkins (

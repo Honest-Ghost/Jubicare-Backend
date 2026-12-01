@@ -61,9 +61,13 @@ return [
             'engine' => 'InnoDB',
             // Store and read every DATETIME in UTC; "today" is computed in Asia/Kolkata in PHP.
             'timezone' => '+00:00',
+            // TLS: set MYSQL_ATTR_SSL_CA to a CA bundle path (TiDB Cloud and most hosted MySQL
+            // require it; the Docker image has /etc/ssl/certs/ca-certificates.crt). The server
+            // certificate is then verified against that bundle.
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_CA') ? true : null,
+            ], fn ($v) => $v !== null && $v !== '') : [],
         ],
 
         'mariadb' => [
