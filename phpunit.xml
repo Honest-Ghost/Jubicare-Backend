@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- Tests run against a separate MySQL database (create it once: CREATE DATABASE jubicare_test). -->
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="DB_CONNECTION" value="mysql" force="true"/>
+        <env name="DB_DATABASE" value="jubicare_test" force="true"/>
+        <env name="DB_URL" value=""/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="LOG_CHANNEL" value="null" force="true"/>
+        <env name="CAPTCHA_TEST_ANSWER" value="TEST" force="true"/>
+        <!-- Published DEV key the seed's national ids are encrypted with (BACKEND_REQUIREMENTS §4). -->
+        <env name="NATIONAL_ID_KEY" value="6a756269636172656a756269636172656a756269636172656a75626963617265" force="true"/>
+        <env name="REFRESH_COOKIE_SECURE" value="false" force="true"/>
+    </php>
+</phpunit>
